@@ -1,0 +1,22 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Unzip and build
+        run: |
+          unzip -o NaqaabSMP.zip -d app
+          cd $(dirname $(find app -name pom.xml | head -1))
+          mvn -B package
+          mkdir -p $GITHUB_WORKSPACE/out
+          cp target/*.jar $GITHUB_WORKSPACE/out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NaqaabSMP-jar
+          path: out/*.jar
